@@ -1,175 +1,58 @@
-import { Header } from "@/components/ui/Header";
-import { Footer } from "@/components/ui/Footer";
-import { ProductCard } from "@/components/ui/ProductCard";
-import { Features } from "@/components/ui/Features";
-import { Link } from "react-router-dom";
+// frontend/src/App.tsx
+import React, { useEffect, useState } from 'react';
+import api from './services/api'; // Importa a instância do axios configurada
+import './App.css'; // Mantenha seus estilos
 
-const browseRangeData = [
-  {
-    image:
-      <img src="/images/dining.png" alt="Descrição" />,
-    title: "Dining",
-  },
-  {
-    image:
-      <img src="/images/dining.png" alt="Descrição" />,
-    title: "Living",
-  },
-  {
-    image:
-      <img src="/images/dining.png" alt="Descrição" />,
-    title: "Bedroom",
-  },
-];
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  imageUrl: string;
+}
 
-const productsData = [
-  {
-    id: "1",
-    name: "Syltherine",
-    description: "Stylish cafe chair",
-    price: 2500000,
-    originalPrice: 3500000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/6577306b6a93671a2d13f4c6ed10df586c9914c7?width=570",
-    badge: { type: "discount" as const, text: "-30%" },
-  },
-  {
-    id: "2",
-    name: "Leviosa",
-    description: "Stylish cafe chair",
-    price: 2500000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/d585a8df29699f42785e8b807450865250542080?width=570",
-    showOverlay: true,
-  },
-  {
-    id: "3",
-    name: "Lolito",
-    description: "Luxury big sofa",
-    price: 7000000,
-    originalPrice: 14000000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/a15a2980b151dfffec332d9e2f7b92bc98953b46?width=570",
-    badge: { type: "discount" as const, text: "-50%" },
-  },
-  {
-    id: "4",
-    name: "Respira",
-    description: "Outdoor bar table and stool",
-    price: 500000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/c1934fe5b67c888003ab130db6bc63887531b656?width=570",
-    badge: { type: "new" as const, text: "New" },
-  },
-  {
-    id: "5",
-    name: "Grifo",
-    description: "Night lamp",
-    price: 1500000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/dc7c55cd052d2754bce2990fa09e240f5518e64d?width=570",
-  },
-  {
-    id: "6",
-    name: "Muggo",
-    description: "Small mug",
-    price: 150000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/43588a5db119fdd377b579e05910a97c25604580?width=570",
-    badge: { type: "new" as const, text: "New" },
-  },
-  {
-    id: "7",
-    name: "Pingky",
-    description: "Cute bed set",
-    price: 7000000,
-    originalPrice: 14000000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/f92f1250623661fe6afb442a384c85a6eca19123?width=570",
-    badge: { type: "discount" as const, text: "-50%" },
-  },
-  {
-    id: "8",
-    name: "Potty",
-    description: "Minimalist flower pot",
-    price: 500000,
-    image:
-      "https://cdn.builder.io/api/v1/image/assets/TEMP/1ac81f134c7607ea13ddd387f718b8e1897c0550?width=570",
-    badge: { type: "new" as const, text: "New" },
-  },
-];
+function App() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-export default function Index() {
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await api.get('/products'); // Chamada ao seu backend
+        setProducts(response.data);
+      } catch (err) {
+        setError('Erro ao buscar produtos. Verifique o console para mais detalhes.');
+        console.error('Erro na requisição da API:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  if (loading) {
+    return <div>Carregando produtos...</div>;
+  }
+
+  if (error) {
+    return <div>Erro: {error}</div>;
+  }
+
   return (
-    <div className="min-h-screen bg-white">
-      <Header />
-
-      {/* Hero Section */}
-      <section className="relative w-full h-[595px]">
-        <img
-          src="https://cdn.builder.io/api/v1/image/assets/TEMP/5bf05963dc51f5e1a6e9668d09b8b0ac67a71841?width=2880"
-          alt="Hero Banner"
-          className="w-full h-full object-cover"
-        />
-      </section>
-
-      {/* Browse The Range Section */}
-      <section className="py-[56px] px-[131px]">
-        <div className="text-center mb-[62px]">
-          <h2 className="font-poppins text-[32px] font-bold text-furniro-font-color mb-2">
-            Browse The Range
-          </h2>
-          <p className="font-poppins text-[20px] text-furniro-gray-3">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-          </p>
-        </div>
-
-        <div className="flex justify-center gap-[20px]">
-          {browseRangeData.map((item, index) => (
-            <div key={index} className="text-center">
-              <div className="w-[381px] h-[480px] mb-[30px]">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </div>
-              <h3 className="font-poppins text-[24px] font-semibold text-furniro-font-color">
-                {item.title}
-              </h3>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Our Products Section */}
-      <section className="py-[56px] px-[102px]">
-        <div className="text-center mb-[32px]">
-          <h2 className="font-poppins text-[40px] font-bold text-furniro-gray-1">
-            Our Products
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-4 gap-[32px] mb-[32px]">
-          {productsData.map((product) => (
-            <ProductCard key={product.id} {...product} />
-          ))}
-        </div>
-
-        <div className="text-center">
-          <Link
-            to="/shop"
-            className="inline-block w-[245px] h-[48px] border border-furniro-primary bg-white text-furniro-primary font-poppins text-[16px] font-semibold leading-[48px] text-center hover:bg-furniro-primary hover:text-white transition-colors"
-          >
-            Show More
-          </Link>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <Features />
-
-      <Footer />
+    <div className="App">
+      <h1>Nossos Produtos</h1>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
+        {products.map((product) => (
+          <div key={product.id} style={{ border: '1px solid #ccc', padding: '10px', width: '200px' }}>
+            <img src={product.imageUrl} alt={product.name} style={{ width: '100%', height: '150px', objectFit: 'cover' }} />
+            <h2>{product.name}</h2>
+            <p>R$ {product.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
+
+export default App;
