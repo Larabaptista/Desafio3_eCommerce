@@ -1,7 +1,7 @@
-// frontend/src/main.tsx
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import Home from './pages/home.tsx'; // Importe Home (ou Index se for o caso)
+import Home from './pages/home.tsx'; 
 import './index.css';
 
 import {
@@ -12,9 +12,9 @@ import {
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <Home />, // A rota raiz aponta para Home
+    element: <Home />, 
   },
-  // Adicione outras rotas aqui se tiver (ex: /shop, /product/:id)
+  // 
 ]);
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
