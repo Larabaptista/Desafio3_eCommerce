@@ -1,4 +1,3 @@
-// backend/src/app.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
@@ -6,9 +5,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ProductsModule } from './products/products.module';
 import { CategoriesModule } from './categories/categories.module';
-import { Product } from './entities/product.entity';
-import { Category } from './entities/category.entity';
-
+import { Product } from './entities/product.entity'; // <-- Caminho CERTO! 
+import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
 @Module({
   imports: [
     ConfigModule.forRoot({

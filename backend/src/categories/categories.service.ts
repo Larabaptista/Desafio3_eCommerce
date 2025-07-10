@@ -1,27 +1,21 @@
-// backend/src/categories/categories.service.ts
 import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm'; // Importar!
+import { Repository } from 'typeorm'; // Importar!
+import { Category } from '../entities/category.entity'; // Caminho CORRETO para a entidade na pasta 'src/entities'!
 
 @Injectable()
-export class CategoriesService { // <--- A palavra 'export' é essencial aqui!
-  private categories = [
-    {
-      id: 1,
-      image: "https://cdn.builder.io/api/v1/image/assets/TEMP/d97552b4b1272852060df88e7f6d26d54493cb2e?width=762",
-      title: "Dining",
-    },
-    {
-      id: 2,
-      image: "https://cdn.builder.io/api/v1/image/assets/TEMP/7e33619638dd8daf4ab322dd555f323483aed6c5?width=762",
-      title: "Living",
-    },
-    {
-      id: 3,
-      image: "https://cdn.builder.io/api/v1/image/assets/TEMP/cf862e680096185e63792714d5d5c292c4d18a46?width=762",
-      title: "Bedroom",
-    },
-  ];
+export class CategoriesService {
+  constructor(
+    @InjectRepository(Category) // Injetar o repositório da entidade Category
+    private categoryRepository: Repository<Category>, // Definir a propriedade
+  ) {}
 
-  findAll(): any[] {
-    return this.categories;
+  async findAll(): Promise<Category[]> {
+    return this.categoryRepository.find();
+  }
+
+  async findOne(id: number): Promise<Category | null> {
+    // Agora 'categoryRepository' será um TypeORM Repository, e 'where: { id }' funcionará.
+    return this.categoryRepository.findOne({ where: { id } });
   }
 }
