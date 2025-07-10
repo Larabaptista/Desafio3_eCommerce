@@ -199,6 +199,7 @@ export default function Shop() {
             </div>
             <Grid3X3 size={28} className="text-black cursor-pointer" />
             <List size={24} className="text-black cursor-pointer" />
+            <LayoutGrid size={24} className="text-black cursor-pointer" />
             <div className="w-[1px] h-[37px] bg-furniro-gray-4"></div>
             <span className="font-poppins text-[16px] text-black">
               Showing 1–16 of 32 results
