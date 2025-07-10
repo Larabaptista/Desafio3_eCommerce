@@ -20,4 +20,8 @@ export class Product {
 
   @Column({ nullable: true }) // Coluna para descrição curta (opcional)
   shortDescription: string;
+  
+  @Column('text', { array: true, nullable: true })
+  category: string[];
+
 }
