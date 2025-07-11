@@ -1,6 +1,6 @@
-import { Header } from "../components/ui/Header";
 import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
+import { Header } from "../components/ui/Header";
 import {
   ChevronRight,
   Star,
@@ -67,7 +67,6 @@ export default function ProductPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
-        <Header />
         <div className="flex items-center justify-center h-96">
           <div className="text-xl">Carregando produto...</div>
         </div>
@@ -79,7 +78,6 @@ export default function ProductPage() {
   if (!product) {
     return (
       <div className="min-h-screen bg-white">
-        <Header />
         <div className="flex items-center justify-center h-96">
           <div className="text-xl">Produto não encontrado</div>
         </div>
@@ -90,7 +88,6 @@ export default function ProductPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
 
       {/* Breadcrumb */}
       <section className="w-full h-[100px] bg-furniro-beige">

@@ -35,9 +35,13 @@ export const ProductCard = ({
   showOverlay = false,
 }: ProductCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [imageError, setImageError] = useState(false);
 
   // Usar a primeira imagem do array ou a imagem única
   const imageUrl = image || (images && images.length > 0 ? images[0] : '/imagens/placeholder.jpg');
+  
+  // URL de fallback para quando a imagem não carregar
+  const fallbackImage = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center';
   
   // Determinar se é um produto novo baseado na prop isNew
   const showNewBadge = isNew || badge?.type === 'new';
@@ -49,6 +53,10 @@ export const ProductCard = ({
     return `Rp ${price.toLocaleString("id-ID")}`;
   };
 
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
   return (
     <div
       className="w-[285px] h-[446px] relative group cursor-pointer"
@@ -57,7 +65,12 @@ export const ProductCard = ({
     >
       {/* Product Image */}
       <div className="relative w-full h-[301px] overflow-hidden">
-        <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
+        <img 
+          src={imageError ? fallbackImage : imageUrl} 
+          alt={name} 
+          className="w-full h-full object-cover"
+          onError={handleImageError}
+        />
 
         {/* Badge */}
         {(badge || showNewBadge) && (

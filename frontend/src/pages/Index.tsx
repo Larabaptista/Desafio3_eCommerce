@@ -1,4 +1,3 @@
-import { Header } from "../components/ui/Header";
 import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
 import { Features } from "../components/ui/Features";
@@ -215,12 +214,10 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
-
       {/* Hero Section */}
       <section className="relative w-full h-[595px]">
         <img
-          src="https://cdn.builder.io/api/v1/image/assets/TEMP/5bf05963dc51f5e1a6e9668d09b8b0ac67a71841?width=2880"
+          src="/imagens/hero-banner.jpg"
           alt="Hero Banner"
           className="w-full h-full object-cover"
         />

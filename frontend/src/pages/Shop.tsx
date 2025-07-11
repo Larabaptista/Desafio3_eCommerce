@@ -1,4 +1,3 @@
-import { Header } from "../components/ui/Header";
 import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
 import { Features } from "../components/ui/Features";
@@ -177,6 +176,8 @@ export default function Shop() {
   const [filter, setFilter] = useState("");
   const [page, setPage] = useState(1);
   const [products, setProducts] = useState<Product[]>([]);
+  const [itemsPerPage, setItemsPerPage] = useState(16);
+  const [totalProducts, setTotalProducts] = useState(0);
 
   function getCategoryIdFromQuery() {
     const params = new URLSearchParams(location.search);
@@ -207,11 +208,12 @@ export default function Shop() {
           params: {
             categoryId: categoryId, // Agora é um número
             page: page,
-            perPage: 16
+            perPage: itemsPerPage
           }
         });
         
         setProducts(res.data.products || res.data);
+        setTotalProducts(res.data.total || (res.data.products || res.data).length);
         console.log("Products fetched:", res.data);
       } catch (error) {
         console.error("Erro ao buscar produtos:", error);
@@ -219,12 +221,11 @@ export default function Shop() {
     };
 
     fetchProducts();
-  }, [filter, page]);
+  }, [filter, page, itemsPerPage]);
 
   
   return (
     <div className="min-h-screen bg-white">
-
 
       {/* Hero Section */}
       <section className="relative w-full h-[316px]">
@@ -265,7 +266,7 @@ export default function Shop() {
             <List size={24} className="text-black cursor-pointer" />
             <div className="w-[1px] h-[37px] bg-furniro-gray-4"></div>
             <span className="font-poppins text-[16px] text-black">
-              Showing 1–16 of 32 results
+              Showing {((page - 1) * itemsPerPage) + 1}–{Math.min(page * itemsPerPage, totalProducts)} of {totalProducts} results
             </span>
           </div>
 
@@ -273,11 +274,19 @@ export default function Shop() {
           <div className="flex items-center gap-[32px]">
             <div className="flex items-center gap-[17px]">
               <span className="font-poppins text-[20px] text-black">Show</span>
-              <div className="w-[55px] h-[55px] bg-white flex items-center justify-center">
-                <span className="font-poppins text-[20px] text-furniro-gray-4">
-                  16
-                </span>
-              </div>
+              <select 
+                value={itemsPerPage}
+                onChange={(e) => {
+                  setItemsPerPage(Number(e.target.value));
+                  setPage(1); // Reset para página 1 quando mudar quantidade
+                }}
+                className="w-[55px] h-[55px] bg-white border-0 flex items-center justify-center font-poppins text-[20px] text-furniro-gray-4 cursor-pointer"
+              >
+                <option value={16}>16</option>
+                <option value={4}>4</option>
+                <option value={8}>8</option>
+                <option value={32}>32</option>
+              </select>
             </div>
             <div className="flex items-center gap-[17px]">
               <span className="font-poppins text-[20px] text-black">
@@ -296,23 +305,48 @@ export default function Shop() {
       {/* Products Grid */}
       <section className="py-[64px] px-[99px]">
         <div className="grid grid-cols-4 gap-[32px] mb-[38px]">
-          {products.map((Products) => ( // Usando o estado products ao invés de productsData
+          {products.map((Products) => ( // Mostrando todos os produtos que vêm do backend
             <ProductCard key={Products.id} {...Products} />
           ))}
         </div>
 
         {/* Pagination */}
         <div className="flex justify-center items-center gap-[38px] pt-[30px]">
-          <div className="w-[60px] h-[60px] bg-furniro-primary rounded-[10px] flex items-center justify-center">
-            <span className="font-poppins text-[20px] text-white">1</span>
+          {/* Página 1 - sempre visível */}
+          <div 
+            className={`w-[60px] h-[60px] rounded-[10px] flex items-center justify-center cursor-pointer transition-colors ${
+              page === 1 ? 'bg-furniro-primary' : 'bg-furniro-beige hover:bg-furniro-primary hover:text-white'
+            }`}
+            onClick={() => setPage(1)}
+          >
+            <span className={`font-poppins text-[20px] ${page === 1 ? 'text-white' : 'text-black'}`}>1</span>
           </div>
-          <div className="w-[60px] h-[60px] bg-furniro-beige rounded-[10px] flex items-center justify-center cursor-pointer hover:bg-furniro-primary hover:text-white transition-colors">
-            <span className="font-poppins text-[20px] text-black">2</span>
+          
+          {/* Página 2 - sempre visível */}
+          <div 
+            className={`w-[60px] h-[60px] rounded-[10px] flex items-center justify-center cursor-pointer transition-colors ${
+              page === 2 ? 'bg-furniro-primary' : 'bg-furniro-beige hover:bg-furniro-primary hover:text-white'
+            }`}
+            onClick={() => setPage(2)}
+          >
+            <span className={`font-poppins text-[20px] ${page === 2 ? 'text-white' : 'text-black'}`}>2</span>
           </div>
-          <div className="w-[60px] h-[60px] bg-furniro-beige rounded-[10px] flex items-center justify-center cursor-pointer hover:bg-furniro-primary hover:text-white transition-colors">
-            <span className="font-poppins text-[20px] text-black">3</span>
+          
+          {/* Página 3 - sempre visível */}
+          <div 
+            className={`w-[60px] h-[60px] rounded-[10px] flex items-center justify-center cursor-pointer transition-colors ${
+              page === 3 ? 'bg-furniro-primary' : 'bg-furniro-beige hover:bg-furniro-primary hover:text-white'
+            }`}
+            onClick={() => setPage(3)}
+          >
+            <span className={`font-poppins text-[20px] ${page === 3 ? 'text-white' : 'text-black'}`}>3</span>
           </div>
-          <div className="w-[98px] h-[60px] bg-furniro-beige rounded-[10px] flex items-center justify-center cursor-pointer hover:bg-furniro-primary hover:text-white transition-colors">
+          
+          {/* Botão Next - sempre visível */}
+          <div 
+            className="w-[98px] h-[60px] bg-furniro-beige rounded-[10px] flex items-center justify-center cursor-pointer hover:bg-furniro-primary hover:text-white transition-colors"
+            onClick={() => setPage(page + 1)}
+          >
             <span className="font-poppins text-[20px] font-light text-black">
               Next
             </span>

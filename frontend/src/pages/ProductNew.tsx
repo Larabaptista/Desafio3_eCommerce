@@ -1,4 +1,4 @@
-import { Header } from "../components/ui/Header";
+
 import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
 import {
@@ -22,6 +22,7 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [imageErrors, setImageErrors] = useState<{[key: number]: boolean}>({});
 
   useEffect(() => {
     const fetchProductData = async () => {
@@ -63,6 +64,12 @@ export default function ProductPage() {
       setQuantity(prev => prev - 1);
     }
   };
+
+  const handleImageError = (index: number) => {
+    setImageErrors(prev => ({ ...prev, [index]: true }));
+  };
+
+  const fallbackImage = 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center';
 
   if (loading) {
     return (
@@ -128,9 +135,10 @@ export default function ProductPage() {
                   onClick={() => setSelectedImage(index)}
                 >
                   <img 
-                    src={image} 
+                    src={imageErrors[index] ? fallbackImage : image} 
                     alt={`${product.name} ${index + 1}`}
                     className="w-full h-full object-cover"
+                    onError={() => handleImageError(index)}
                   />
                 </div>
               ))}
@@ -139,9 +147,10 @@ export default function ProductPage() {
             {/* Main Image */}
             <div className="w-[423px] h-[500px]">
               <img 
-                src={product.images[selectedImage]} 
+                src={imageErrors[selectedImage] ? fallbackImage : product.images[selectedImage]} 
                 alt={product.name}
                 className="w-full h-full object-cover"
+                onError={() => handleImageError(selectedImage)}
               />
             </div>
           </div>
