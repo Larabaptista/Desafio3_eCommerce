@@ -1,7 +1,6 @@
 import { useLocation, Link } from "react-router-dom";
 import { useEffect } from "react";
-import { Header } from "@/components/ui/Header";
-import { Footer } from "@/components/ui/Footer";
+import { Footer } from "../components/ui/Footer";
 
 const NotFound = () => {
   const location = useLocation();
@@ -15,7 +14,6 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      <Header />
       <div className="flex-1 flex items-center justify-center">
         <div className="text-center">
           <h1 className="font-poppins text-[72px] font-bold text-furniro-primary mb-4">

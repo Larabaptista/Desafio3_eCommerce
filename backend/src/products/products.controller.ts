@@ -22,6 +22,7 @@ export class ProductsController {
     return this.productsService.findAll(page, perPage, categoryId);
   }
 
+
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) { // Use ParseIntPipe
     return this.productsService.findOne(id);

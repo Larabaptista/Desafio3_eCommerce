@@ -16,15 +16,12 @@ import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
     TypeOrmModule.forRoot({
       type: 'postgres', // Ou 'mysql', 'mongodb', etc.
       host: 'localhost', // Endereço do seu banco de dados
-      port: 5432, // Porta padrão do PostgreSQL
-      username: 'ecommerce3desafio', // Seu usuário do PostgreSQL
-      password: 'asicm2929', // Sua senha do PostgreSQL
-      database: 'ecommerce_db', // Nome do seu banco de dados
-       // --- ATUALIZAÇÃO AQUI ---
+      port: 5433, // Porta mapeada no docker-compose
+      username: 'postgres',
+      password: '1234567',
+      database: 'mydatabase', // Nome do banco definido no docker-compose
       entities: [Product, Category], // Indique explicitamente suas entidades
       synchronize: true, // true em desenvolvimento para criar tabelas automaticamente
-      // autoLoadEntities: true, // Podemos remover isso ou deixar, mas 'entities' é mais explícito
-      // --- FIM DA ATUALIZAÇÃO ---
     }),
     ProductsModule, // <--- Adicione o ProductsModule aos imports
     CategoriesModule, // <--- Adicione o CategoriesModule aos imports

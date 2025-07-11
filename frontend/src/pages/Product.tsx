@@ -66,7 +66,7 @@ export default function Product() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Header />
+
 
       {/* Breadcrumb */}
       <section className="w-full h-[100px] bg-furniro-beige">
