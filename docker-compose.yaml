@@ -13,8 +13,16 @@ services:
       - 5433:5432
     volumes:
       - ./.data/postgresql/data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./seed.sql:/seed.sql
     networks:
       - dev-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # ====================================================================================================================
   # PGADMIN
   # ====================================================================================================================
@@ -28,13 +36,11 @@ services:
       - 5050:80
     volumes:
       - ./.data/pgadmin:/var/lib/pgadmin
-    depends_on:
-      - pg-docker
     networks:
       - dev-network
-# ======================================================================================================================
-# REDE
-# ======================================================================================================================
+    depends_on:
+      - pg-docker
+
 networks:
   dev-network:
     driver: bridge

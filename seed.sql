@@ -1,114 +1,501 @@
-import { createApi } from 'unsplash-js';
-import nodeFetch from 'node-fetch';
+-- Desativar temporariamente as restrições de chave estrangeira
+ALTER TABLE products DROP CONSTRAINT IF EXISTS "FK_products_categoryId_categories_id";
 
-// @ts-ignore
-global.fetch = nodeFetch;
+-- Limpar sequências existentes
+TRUNCATE categories, products RESTART IDENTITY CASCADE;
 
-const api = createApi({
-    accessKey: process.env.UNSPLASH_ACCESS_KEY as string,
-});
+-- Inserir categorias mantendo os IDs
+INSERT INTO categories (id, name, "imageUrl") VALUES (1, 'Dining', 'https://picsum.photos/400/400?random=dining');
+INSERT INTO categories (id, name, "imageUrl") VALUES (2, 'Living', 'https://picsum.photos/400/400?random=living');
+INSERT INTO categories (id, name, "imageUrl") VALUES (3, 'Bedroom', 'https://picsum.photos/400/400?random=bedroom');
 
-const cache_promises: Record<string, Promise<any>> = {};
-const cache_results: Record<string, any[]> = {};
+-- Ajustar a sequência de ID das categorias
+SELECT setval('categories_id_seq', (SELECT MAX(id) FROM categories));
 
-export class ImageService {
-    static async getUnsplashImage(query: string, width = 400, height = 400, index = 0): Promise<string> {
-        try {
-            if (cache_results[query] && cache_results[query].length > index) {
-                return cache_results[query][index].urls.regular || cache_results[query][index].urls.small || '';
-            }
+-- Inserir produtos mantendo os IDs
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (1, 
+                        'Syltherine', 
+                        'Stylish cafe chair', 
+                        2500000, 
+                        3500000, 
+                        '-30%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (2, 
+                        'Leviosa', 
+                        'Stylish cafe chair', 
+                        2500000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (3, 
+                        'Respira', 
+                        'Outdoor bar table and stool', 
+                        5000000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (4, 
+                        'Elegance Table', 
+                        'Modern dining table', 
+                        8500000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (5, 
+                        'Royal Chair', 
+                        'Luxury dining chair set', 
+                        3200000, 
+                        4000000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (6, 
+                        'Lolito', 
+                        'Luxury big sofa', 
+                        7000000, 
+                        14000000, 
+                        '-50%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (7, 
+                        'Comfort Sofa', 
+                        'Modern 3-seater sofa', 
+                        12000000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (8, 
+                        'Coffee Table Pro', 
+                        'Glass top coffee table', 
+                        2800000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (9, 
+                        'TV Stand Elite', 
+                        'Modern TV entertainment unit', 
+                        4500000, 
+                        5500000, 
+                        '-18%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (10, 
+                        'Armchair Deluxe', 
+                        'Comfortable reading chair', 
+                        3800000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (11, 
+                        'Pingky', 
+                        'Cute bed set', 
+                        7000000, 
+                        14000000, 
+                        '-50%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (12, 
+                        'Dream Bed', 
+                        'King size luxury bed', 
+                        15000000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (13, 
+                        'Night Lamp Pro', 
+                        'Modern bedside lamp', 
+                        850000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (14, 
+                        'Wardrobe Supreme', 
+                        'Large bedroom wardrobe', 
+                        8900000, 
+                        11000000, 
+                        '-19%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (15, 
+                        'Dresser Elite', 
+                        'Elegant bedroom dresser', 
+                        4200000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (16, 
+                        'Classic Dining Chair', 
+                        'Traditional wooden chair', 
+                        1800000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (17, 
+                        'Modern Dining Set', 
+                        'Contemporary dining furniture', 
+                        12000000, 
+                        15000000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (18, 
+                        'Vintage Table', 
+                        'Antique style dining table', 
+                        9500000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (19, 
+                        'Bar Stool Set', 
+                        'Modern bar stools', 
+                        3200000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (20, 
+                        'Dining Bench', 
+                        'Comfortable dining bench', 
+                        2800000, 
+                        3500000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (21, 
+                        'Counter Height Table', 
+                        'High dining table', 
+                        7200000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (22, 
+                        'Dining Cabinet', 
+                        'Storage cabinet for dining room', 
+                        5400000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (23, 
+                        'Rustic Dining Chair', 
+                        'Country style chair', 
+                        2100000, 
+                        2800000, 
+                        '-25%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (24, 
+                        'Glass Dining Table', 
+                        'Modern glass top table', 
+                        8900000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (25, 
+                        'Dining Room Sideboard', 
+                        'Elegant sideboard', 
+                        6700000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (26, 
+                        'Folding Dining Chair', 
+                        'Space-saving chair', 
+                        1600000, 
+                        2000000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        1);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (27, 
+                        'Sectional Sofa', 
+                        'Large sectional sofa', 
+                        18000000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (28, 
+                        'Recliner Chair', 
+                        'Comfortable reclining chair', 
+                        4800000, 
+                        6000000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (29, 
+                        'Side Table', 
+                        'Modern side table', 
+                        1800000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (30, 
+                        'Ottoman', 
+                        'Storage ottoman', 
+                        2200000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (31, 
+                        'Console Table', 
+                        'Entry console table', 
+                        3600000, 
+                        4500000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (32, 
+                        'Bookshelf', 
+                        'Tall wooden bookshelf', 
+                        5200000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (33, 
+                        'Floor Lamp', 
+                        'Modern floor lamp', 
+                        1400000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (34, 
+                        'Accent Chair', 
+                        'Stylish accent chair', 
+                        3400000, 
+                        4200000, 
+                        '-19%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (35, 
+                        'Magazine Rack', 
+                        'Wooden magazine holder', 
+                        800000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (36, 
+                        'Entertainment Center', 
+                        'Large entertainment unit', 
+                        8200000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (37, 
+                        'Throw Pillow Set', 
+                        'Decorative pillows', 
+                        600000, 
+                        800000, 
+                        '-25%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        2);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (38, 
+                        'Platform Bed', 
+                        'Modern platform bed frame', 
+                        9800000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (39, 
+                        'Chest of Drawers', 
+                        'Tall chest with drawers', 
+                        4600000, 
+                        5500000, 
+                        '-16%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (40, 
+                        'Vanity Table', 
+                        'Bedroom vanity with mirror', 
+                        5800000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (41, 
+                        'Bedroom Bench', 
+                        'Upholstered bedroom bench', 
+                        2600000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (42, 
+                        'Full Length Mirror', 
+                        'Standing bedroom mirror', 
+                        1800000, 
+                        2200000, 
+                        '-18%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (43, 
+                        'Bedroom Armoire', 
+                        'Large bedroom storage', 
+                        12000000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (44, 
+                        'Table Lamp', 
+                        'Bedside table lamp', 
+                        980000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (45, 
+                        'Jewelry Box', 
+                        'Wooden jewelry organizer', 
+                        780000, 
+                        950000, 
+                        '-18%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (46, 
+                        'Bedroom Chair', 
+                        'Comfortable reading chair', 
+                        3200000, 
+                        NULL, 
+                        NULL, 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1506439773649-6e0eb8cfb237?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (47, 
+                        'Storage Trunk', 
+                        'Bedroom storage trunk', 
+                        2400000, 
+                        NULL, 
+                        NULL, 
+                        true, 
+                        ARRAY['https://images.unsplash.com/photo-1581539250439-c96689b516dd?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1549497538-303791108f95?w=400&h=400&fit=crop&crop=center'], 
+                        3);
+INSERT INTO products (id, name, description, price, "oldPrice", "discountText", "isNew", images, "categoryId") 
+                VALUES (48, 
+                        'Ceiling Fan', 
+                        'Bedroom ceiling fan with light', 
+                        1600000, 
+                        2000000, 
+                        '-20%', 
+                        false, 
+                        ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1449247709967-d4461a6a6103?w=400&h=400&fit=crop&crop=center','https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=400&fit=crop&crop=center'], 
+                        3);
 
-            if (!cache_promises[query]) {
-                console.log(`[O] Buscando imagens para: ${query}`);
-                cache_promises[query] = api.search
-                    .getPhotos({ 
-                        query: query, 
-                    })
-                    .then(result => {
-                        if (result?.response?.results) {
-                            cache_results[query] = result.response.results;
-                            return result.response.results;
-                        }
-                        throw new Error(`Nenhuma imagem encontrada para: ${query}`);
-                    })
-                    .catch(error => {
-                        console.log(`[X] Erro ao buscar imagens para ${query}:`, error.message);
-                        delete cache_promises[query];
-                        return [];
-                    });
-            }
+-- Ajustar a sequência de ID dos produtos
+SELECT setval('products_id_seq', (SELECT MAX(id) FROM products));
 
-            const results = await cache_promises[query];
-
-            if (results && results.length > index) {
-                return results[index].urls.regular || results[index].urls.small || '';
-            }
-
-            console.log("Usando picsum por falta de index");
-            return `https://picsum.photos/${width}/${height}?random=${query.replace(/\s+/g, '')}_${index}`;
-
-        } catch (error) {
-            console.log(`[X] Erro na função getUnsplashImage para ${query}:`, error);
-            console.log("Usando picsum por erro do unsplash");
-            return `https://picsum.photos/${width}/${height}?random=${query.replace(/\s+/g, '')}_${index}`;
-        }
-    }
-}
-
--- Inserindo Categorias
-INSERT INTO categories (name, "imageUrl") VALUES
-('Living Room', 'https://images.unsplash.com/photo-1567016432779-094069958ea5'),
-('Dining Room', 'https://images.unsplash.com/photo-1617806118233-18e1de247200'),
-('Bedroom', 'https://images.unsplash.com/photo-1540518614846-7eded433c457');
-
--- Inserindo Produtos
-INSERT INTO products (
-    name, 
-    description, 
-    price, 
-    "oldPrice", 
-    "discountText", 
-    "isNew", 
-    images, 
-    "categoryId"
-) VALUES 
-(
-    'Modern Sofa', 
-    'Comfortable modern sofa for your living room',
-    1299.99,
-    1499.99,
-    '-15%',
-    false,
-    ARRAY['https://images.unsplash.com/photo-1555041469-a586c61ea9bc'],
-    1
-),
-(
-    'Dining Table Set',
-    'Elegant dining table with 6 chairs',
-    899.99,
-    NULL,
-    NULL,
-    true,
-    ARRAY['https://images.unsplash.com/photo-1617806118233-18e1de247200'],
-    2
-),
-(
-    'King Size Bed',
-    'Luxurious king size bed with storage',
-    1499.99,
-    1999.99,
-    '-25%',
-    false,
-    ARRAY['https://images.unsplash.com/photo-1505693416388-ac5ce068fe85'],
-    3
-),
-(
-    'Modern Armchair',
-    'Comfortable armchair for your living room',
-    499.99,
-    NULL,
-    NULL,
-    true,
-    ARRAY['https://images.unsplash.com/photo-1567538096630-e0c55bd6374c'],
-    1
-);
+-- Reativar as restrições de chave estrangeira
+ALTER TABLE products ADD CONSTRAINT "FK_products_categoryId_categories_id" FOREIGN KEY ("categoryId") REFERENCES categories(id);

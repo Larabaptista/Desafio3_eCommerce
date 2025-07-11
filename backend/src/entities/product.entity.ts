@@ -24,7 +24,14 @@ export class Product {
   @Column({ default: false })
   isNew?: boolean; // Para o badge "New"
 
-  @Column('simple-array', { nullable: true }) // Armazena URLs de imagens como um array de strings
+  @Column('text', { 
+    array: true, 
+    nullable: true,
+    transformer: {
+      to: (value: string[]) => value,
+      from: (value: string[]) => value || []
+    }
+  }) // Armazena URLs de imagens como um array de strings no PostgreSQL
   images: string[];
 
   // Relação com a categoria

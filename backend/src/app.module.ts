@@ -5,27 +5,30 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ProductsModule } from './products/products.module';
 import { CategoriesModule } from './categories/categories.module';
-import { Product } from './entities/product.entity'; // <-- Caminho CERTO! 
-import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
+import { Product } from './entities/product.entity';
+import { Category } from './entities/category.entity';
 import { SeedService } from './services/seed.service';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, // Torna o ConfigModule disponível globalmente
-      envFilePath: '.env', // Aponta para o arquivo .env
+      isGlobal: true,
     }),
     TypeOrmModule.forRoot({
-      type: 'sqlite', // SQLite temporário
-      database: 'database.sqlite', // Arquivo local
-      entities: [Product, Category], // Indique explicitamente suas entidades
-      synchronize: true, // true em desenvolvimento para criar tabelas automaticamente
+      type: 'postgres',
+      host: 'localhost',
+      port: 5433,
+      username: 'postgres',
+      password: '1234567',
+      database: 'mydatabase',
+      entities: [Product, Category],
+      synchronize: true,
     }),
-    TypeOrmModule.forFeature([Product, Category]), // Adicionar para o SeedService
-    ProductsModule, // <--- Adicione o ProductsModule aos imports
-    CategoriesModule, // <--- Adicione o CategoriesModule aos imports
+    TypeOrmModule.forFeature([Product, Category]),
+    ProductsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService, SeedService],
 })
-export class AppModule {
-} 
+export class AppModule {}
