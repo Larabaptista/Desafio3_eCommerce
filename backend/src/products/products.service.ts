@@ -1,100 +1,66 @@
-// backend/src/products/products.service.ts
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Product } from '../entities/product.entity'; // Certifique-se de que o caminho está correto
-import { Category } from '../entities/category.entity'; // Pode precisar importar se Product tem relação ManyToOne com Category
-
+import { Product } from '../entities/product.entity';
+import { CreateProductDto } from './dto/create-product.dto';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { PaginatedProductsDto } from './dto/paginated-products.dto';
+// ...
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectRepository(Product)
-    private readonly repo: Repository<Product>,
-    // @InjectRepository(Category) // Injete Category aqui SE for usar categoryRepository neste service
-    // private readonly categoryRepo: Repository<Category>,
+    private productRepository: Repository<Product>,
   ) {}
 
-  // ... (seus métodos findAllPaginated aqui) ...
-
-  async findAllPaginated(
-    page: number,
-    perPage: number,
-    sort?: string,
-    filter?: string,
-    categoryId?: string, // Adicione categoryId para filtrar na paginação geral
-  ) {
-    const skip = (page - 1) * perPage;
-
-    let qb = this.repo.createQueryBuilder('product')
-      .leftJoinAndSelect('product.category', 'category'); // Inclui a relação de categoria
-
-    // Filtro opcional por nome
-    if (filter) {
-      qb = qb.where('LOWER(product.name) LIKE :filter', {
-        filter: `%${filter.toLowerCase()}%`,
-      });
-    }
-
-    // Filtro opcional por categoria (se um categoryId for fornecido)
-    if (categoryId) {
-      // Se já houver um 'where' (por filtro), use 'andWhere'. Senão, use 'where'.
-      qb = filter ? qb.andWhere('product.categoryId = :categoryId', { categoryId }) : qb.where('product.categoryId = :categoryId', { categoryId });
-    }
-
-    // Ordenação opcional
-    if (sort) {
-      qb = qb.orderBy(`product.${sort}`, 'ASC'); // Você pode querer 'DESC' também dependendo do 'sort'
-    } else {
-      qb = qb.orderBy('product.id', 'ASC'); // Ordem padrão
-    }
-
-    qb = qb.skip(skip).take(perPage);
-
-    const [products, total] = await qb.getManyAndCount();
-
-    return {
-      products,
-      total,
-      totalPages: Math.ceil(total / perPage),
-      current: page,
-    };
+  async create(createProductDto: CreateProductDto): Promise<Product> {
+    const product = this.productRepository.create(createProductDto);
+    return this.productRepository.save(product);
   }
 
-  // Removendo findAllByCategory temporariamente para focar na findAllPaginated com filtro de categoria
-  // Pois o findAllPaginated pode cobrir esse caso, simplificando os endpoints.
-  // async findAllByCategory(cat: string, page: number, count: number) {
-  //   const skip = (page - 1) * count;
+ async findAll(page: number = 1, perPage: number = 10, categoryId?: number): Promise<PaginatedProductsDto> {
+  const skip = (page - 1) * perPage;
+  const queryBuilder = this.productRepository.createQueryBuilder('product')
+    .leftJoinAndSelect('product.category', 'category');
 
-  //   const qb = this.repo
-  //     .createQueryBuilder('product')
-  //     .where(
-  //       'LOWER(:cat) = ANY(SELECT LOWER(c) FROM unnest(product.category) AS c)',
-  //       { cat: cat.toLowerCase() },
-  //     )
-  //     .skip(skip)
-  //     .take(count)
-  //     .orderBy('RANDOM()'); // Cuidado com RANDOM() em produção para performance e ordem esperada
+  if (categoryId) {
+    queryBuilder.where('product.categoryId = :categoryId', { categoryId });
+  }
 
-  //   const [products, total] = await qb.getManyAndCount();
+  const [products, total] = await queryBuilder
+    .take(perPage)
+    .skip(skip)
+    .getManyAndCount();
 
-  //   return {
-  //     products,
-  //     total,
-  //     totalPages: Math.ceil(total / count),
-  //     current: page,
-  //   };
-  // }
+  const totalPages = Math.ceil(total / perPage);
 
+  return {
+    products, // Este é um array de Product, conforme esperado no DTO
+    total,
+    currentPage: page,
+    perPage,
+    totalPages,
+  };
+}
 
-  async findOne(id: number): Promise<Product> { // <--- Mude 'number' para 'string'
-    const product = await this.repo.findOne({
-      where: { id },
-      relations: ['category'], // <--- Adicione isto para carregar os dados da categoria junto
-    });
+  async findOne(id: number): Promise<Product> { // Mude para 'number'
+    const product = await this.productRepository.findOne({ where: { id }, relations: ['category'] }); // Carrega a categoria
     if (!product) {
-      throw new NotFoundException(`Product with ID ${id} not found`);
+      throw new NotFoundException(`Product with ID "${id}" not found`);
     }
     return product;
+  }
+
+  async update(id: number, updateProductDto: UpdateProductDto): Promise<Product> {
+    const product = await this.findOne(id);
+    Object.assign(product, updateProductDto);
+    return this.productRepository.save(product);
+  }
+
+  async remove(id: number): Promise<void> {
+    const result = await this.productRepository.delete(id);
+    if (result.affected === 0) {
+      throw new NotFoundException(`Product with ID "${id}" not found`);
+    }
   }
 }

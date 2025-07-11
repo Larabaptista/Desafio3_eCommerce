@@ -10,7 +10,8 @@ import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: '.env',
+      isGlobal: true, // Torna o ConfigModule disponível globalmente
+      envFilePath: '.env', // Aponta para o arquivo .env
     }),
     TypeOrmModule.forRoot({
       type: 'postgres', // Ou 'mysql', 'mongodb', etc.

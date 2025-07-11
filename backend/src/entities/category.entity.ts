@@ -1,14 +1,17 @@
-// backend/src/entities/category.entity.ts
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, OneToMany } from 'typeorm';
+import { Product } from './product.entity'; // Importe Product
 
-@Entity() // Marca esta classe como uma entidade do banco de dados
+@Entity('categories')
 export class Category {
-  @PrimaryGeneratedColumn()
-  id: number;
+  @PrimaryGeneratedColumn() // Gerará IDs numéricos auto-incrementáveis
+  id: number; // Defina como number
 
-  @Column()
+  @Column({ unique: true })
   name: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true }) // Adicione esta coluna para a imagem da categoria
   imageUrl: string;
+
+  @OneToMany(() => Product, product => product.category)
+  products: Product[];
 }

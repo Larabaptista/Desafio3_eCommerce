@@ -26,9 +26,9 @@
     "strictNullChecks": false,
 
     /* Path mapping */
-    "baseUrl": ".",
+    "baseUrl": "./",
     "paths": {
-      "@/*": ["./client/*"],
+      "@/*": ["./src/*"],
       "@shared/*": ["./shared/*"]
     }
   },
