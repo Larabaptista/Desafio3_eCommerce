@@ -3,6 +3,9 @@ import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
 import { Features } from "../components/ui/Features";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { getProducts } from "../services/api";
+import { ProductForCard } from "../types";
 
 
 
@@ -105,8 +108,114 @@ const productsData = [
 ];
 
 export default function Index() {
+  const [products, setProducts] = useState<ProductForCard[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await getProducts(1, 8); // Buscar 8 produtos para a home
+        // Converter id de number para string para compatibilidade
+        const productsWithStringId = response.products.map(product => ({
+          ...product,
+          id: product.id.toString()
+        }));
+        setProducts(productsWithStringId);
+      } catch (error) {
+        console.error('Erro ao buscar produtos:', error);
+        // Fallback: usar dados estáticos se a API falhar
+        const fallbackProducts: ProductForCard[] = [
+          {
+            id: "1",
+            name: "Syltherine",
+            description: "Stylish cafe chair",
+            price: 2500000,
+            oldPrice: 3500000,
+            discountText: "-30%",
+            isNew: false,
+            images: ["https://picsum.photos/400/400?random=chair1"],
+            categoryId: 1,
+          },
+          {
+            id: "2",
+            name: "Leviosa",
+            description: "Stylish cafe chair",
+            price: 2500000,
+            isNew: true,
+            images: ["https://picsum.photos/400/400?random=chair2"],
+            categoryId: 1,
+          },
+          {
+            id: "3",
+            name: "Lolito",
+            description: "Luxury big sofa",
+            price: 7000000,
+            oldPrice: 14000000,
+            discountText: "-50%",
+            isNew: false,
+            images: ["https://picsum.photos/400/400?random=sofa1"],
+            categoryId: 2,
+          },
+          {
+            id: "4",
+            name: "Respira",
+            description: "Outdoor bar table and stool",
+            price: 500000,
+            isNew: true,
+            images: ["https://picsum.photos/400/400?random=table1"],
+            categoryId: 1,
+          },
+          {
+            id: "5",
+            name: "Grifo",
+            description: "Night lamp",
+            price: 1500000,
+            isNew: false,
+            images: ["https://picsum.photos/400/400?random=lamp1"],
+            categoryId: 3,
+          },
+          {
+            id: "6",
+            name: "Muggo",
+            description: "Small mug",
+            price: 150000,
+            isNew: true,
+            images: ["https://picsum.photos/400/400?random=mug1"],
+            categoryId: 1,
+          },
+          {
+            id: "7",
+            name: "Pingky",
+            description: "Cute bed set",
+            price: 7000000,
+            oldPrice: 14000000,
+            discountText: "-50%",
+            isNew: false,
+            images: ["https://picsum.photos/400/400?random=bed1"],
+            categoryId: 3,
+          },
+          {
+            id: "8",
+            name: "Potty",
+            description: "Minimalist flower pot",
+            price: 500000,
+            isNew: true,
+            images: ["https://picsum.photos/400/400?random=pot1"],
+            categoryId: 2,
+          },
+        ];
+        setProducts(fallbackProducts);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   return (
     <div className="min-h-screen bg-white">
+      <Header />
 
       {/* Hero Section */}
       <section className="relative w-full h-[595px]">
@@ -157,9 +266,16 @@ export default function Index() {
         </div>
 
         <div className="grid grid-cols-4 gap-[32px] mb-[32px]">
-          {productsData.map((product) => (
-            <ProductCard key={product.id} {...product} />
-          ))}
+          {loading ? (
+            // Loading skeleton
+            Array.from({ length: 8 }).map((_, index) => (
+              <div key={index} className="w-[285px] h-[446px] bg-gray-200 animate-pulse rounded-lg"></div>
+            ))
+          ) : (
+            products.map((product) => (
+              <ProductCard key={product.id} {...product} />
+            ))
+          )}
         </div>
 
         <div className="text-center">

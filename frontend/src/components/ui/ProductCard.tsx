@@ -8,7 +8,11 @@ interface ProductCardProps {
   description: string;
   price: number;
   originalPrice?: number;
-  image: string;
+  oldPrice?: number; // Para compatibilidade com backend
+  image?: string; // Opcional
+  images?: string[]; // Para múltiplas imagens do backend
+  discountText?: string; // Para compatibilidade com backend
+  isNew?: boolean; // Para compatibilidade com backend
   badge?: {
     type: "discount" | "new";
     text: string;
@@ -22,11 +26,24 @@ export const ProductCard = ({
   description,
   price,
   originalPrice,
+  oldPrice,
   image,
+  images,
+  discountText,
+  isNew,
   badge,
   showOverlay = false,
 }: ProductCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
+
+  // Usar a primeira imagem do array ou a imagem única
+  const imageUrl = image || (images && images.length > 0 ? images[0] : '/imagens/placeholder.jpg');
+  
+  // Determinar se é um produto novo baseado na prop isNew
+  const showNewBadge = isNew || badge?.type === 'new';
+  
+  // Usar originalPrice ou oldPrice para mostrar preço riscado
+  const displayOriginalPrice = originalPrice || oldPrice;
 
   const formatPrice = (price: number) => {
     return `Rp ${price.toLocaleString("id-ID")}`;
@@ -40,20 +57,20 @@ export const ProductCard = ({
     >
       {/* Product Image */}
       <div className="relative w-full h-[301px] overflow-hidden">
-        <img src={image} alt={name} className="w-full h-full object-cover" />
+        <img src={imageUrl} alt={name} className="w-full h-full object-cover" />
 
         {/* Badge */}
-        {badge && (
+        {(badge || showNewBadge) && (
           <div className="absolute top-[24px] right-[24px] w-[48px] h-[48px] rounded-full flex items-center justify-center">
             <div
               className={`w-full h-full rounded-full flex items-center justify-center ${
-                badge.type === "discount"
+                badge?.type === "discount"
                   ? "bg-furniro-red-accents"
                   : "bg-furniro-green-accents"
               }`}
             >
               <span className="font-poppins text-[16px] font-medium text-white">
-                {badge.text}
+                {badge?.text || (showNewBadge ? "New" : "")}
               </span>
             </div>
           </div>
@@ -110,9 +127,9 @@ export const ProductCard = ({
           <span className="font-poppins text-[20px] font-semibold text-furniro-gray-1">
             {formatPrice(price)}
           </span>
-          {originalPrice && (
+          {displayOriginalPrice && (
             <span className="font-poppins text-[16px] text-furniro-gray-4 line-through">
-              {formatPrice(originalPrice)}
+              {formatPrice(displayOriginalPrice)}
             </span>
           )}
         </div>

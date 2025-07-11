@@ -7,6 +7,7 @@ import { ProductsModule } from './products/products.module';
 import { CategoriesModule } from './categories/categories.module';
 import { Product } from './entities/product.entity'; // <-- Caminho CERTO! 
 import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
+import { SeedService } from './services/seed.service';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -14,20 +15,17 @@ import { Category } from './entities/category.entity'; // <-- Caminho CERTO!
       envFilePath: '.env', // Aponta para o arquivo .env
     }),
     TypeOrmModule.forRoot({
-      type: 'postgres', // Ou 'mysql', 'mongodb', etc.
-      host: 'localhost', // Endereço do seu banco de dados
-      port: 5433, // Porta mapeada no docker-compose
-      username: 'postgres',
-      password: '1234567',
-      database: 'mydatabase', // Nome do banco definido no docker-compose
+      type: 'sqlite', // SQLite temporário
+      database: 'database.sqlite', // Arquivo local
       entities: [Product, Category], // Indique explicitamente suas entidades
       synchronize: true, // true em desenvolvimento para criar tabelas automaticamente
     }),
+    TypeOrmModule.forFeature([Product, Category]), // Adicionar para o SeedService
     ProductsModule, // <--- Adicione o ProductsModule aos imports
     CategoriesModule, // <--- Adicione o CategoriesModule aos imports
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, SeedService],
 })
 export class AppModule {
-}
+} 
