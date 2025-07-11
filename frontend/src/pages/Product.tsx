@@ -1,6 +1,5 @@
 import { Footer } from "../components/ui/Footer";
 import { ProductCard } from "../components/ui/ProductCard";
-import { Header } from "../components/ui/Header";
 import {
   ChevronRight,
   Star,
